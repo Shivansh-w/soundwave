@@ -12,13 +12,9 @@ import type {
   RegisterInput,
 } from "./types";
 
-export const apiUrl = (import.meta.env.VITE_API_URL || "") as
+export const apiUrl = (import.meta.env.VITE_API_URL ?? "") as
   | string
   | undefined;
-
-if (!apiUrl) {
-  throw new Error("VITE_API_URL must be set in the frontend environment.");
-}
 
 const api = axios.create({
   baseURL: apiUrl,
