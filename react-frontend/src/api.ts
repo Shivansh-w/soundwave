@@ -12,7 +12,9 @@ import type {
   RegisterInput,
 } from "./types";
 
-export const apiUrl = import.meta.env.VITE_API_URL as string | undefined;
+export const apiUrl = (import.meta.env.VITE_API_URL || "") as
+  | string
+  | undefined;
 
 if (!apiUrl) {
   throw new Error("VITE_API_URL must be set in the frontend environment.");
@@ -59,7 +61,11 @@ export const musicApi = {
   listAlbums: async (): Promise<AlbumListResponse> =>
     (await api.get<AlbumListResponse>("/api/music/albums")).data,
   album: async (albumId: string): Promise<AlbumResponse> =>
-    (await api.get<AlbumResponse>(`/api/music/albums/${encodeURIComponent(albumId)}`)).data,
+    (
+      await api.get<AlbumResponse>(
+        `/api/music/albums/${encodeURIComponent(albumId)}`,
+      )
+    ).data,
   upload: async (formData: FormData): Promise<CreatedMusic> =>
     (await api.post<CreatedMusic>("/api/music/upload", formData)).data,
   createAlbum: async (input: CreateAlbumInput): Promise<CreatedAlbum> =>
@@ -75,4 +81,3 @@ export function getErrorMessage(error: unknown): string {
   }
   return "Something went wrong. Please try again.";
 }
-
