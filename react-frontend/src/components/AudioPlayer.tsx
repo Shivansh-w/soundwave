@@ -25,7 +25,6 @@ export function AudioPlayer() {
     seekTo,
     audioProps,
   } = useAudioPlayer(audioRef);
-  console.log(track);
 
   return (
     <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#151617]/95 px-4 py-3 backdrop-blur-xl md:px-7">
