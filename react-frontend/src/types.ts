@@ -16,20 +16,20 @@ export interface AuthResponse extends ApiMessage {
 }
 
 export interface ArtistSummary {
-  _id: string;
+  id: string;
   username: string;
   email: string;
 }
 
 export interface Music {
-  _id: string;
+  id: string;
   uri: string;
   title: string;
   artist: ArtistSummary | string;
 }
 
 export interface AlbumSummary {
-  _id: string;
+  id: string;
   title: string;
   artist: ArtistSummary | string;
 }

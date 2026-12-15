@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { authApi } from "../api";
 import { useAuthStore } from "../stores/authStore";
@@ -29,11 +29,14 @@ export function useRegister() {
 
 export function useLogout() {
   const clearUser = useAuthStore((state) => state.clearUser);
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   return useMutation({
     mutationFn: authApi.logout,
     onSuccess: () => {
       clearUser();
+      // Drop cached API responses so signing in as another user never flashes stale data.
+      queryClient.clear();
       navigate("/login", { replace: true });
     },
   });

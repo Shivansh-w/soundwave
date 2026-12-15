@@ -9,7 +9,7 @@ interface TrackRowProps {
 
 export function TrackRow({ music, index, artist }: TrackRowProps) {
   const onPlay = usePlayerStore((state) => state.playTrack);
-  const active = usePlayerStore((state) => state.track?._id) === music._id;
+  const active = usePlayerStore((state) => state.track?.id) === music.id;
   const setPlaying = usePlayerStore((state) => state.setPlaying);
   const isPlaying = usePlayerStore((state) => state.isPlaying);
 

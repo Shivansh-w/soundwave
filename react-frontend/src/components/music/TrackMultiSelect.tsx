@@ -100,7 +100,7 @@ export function TrackMultiSelect({
               const track = filteredTracks[virtualRow.index];
               return (
                 <label
-                  key={track._id}
+                  key={track.id}
                   className="absolute left-0 flex w-full items-center gap-3 rounded px-2 text-sm text-white/75 hover:bg-white/5"
                   style={{
                     height: `${virtualRow.size}px`,
@@ -109,8 +109,8 @@ export function TrackMultiSelect({
                 >
                   <input
                     type="checkbox"
-                    checked={selectedIds.has(track._id)}
-                    onChange={() => toggle(track._id)}
+                    checked={selectedIds.has(track.id)}
+                    onChange={() => toggle(track.id)}
                     className="accent-[#1ed760]"
                   />
                   <span className="min-w-0">

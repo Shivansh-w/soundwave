@@ -13,7 +13,7 @@ interface AuthPageProps {
   mode: "login" | "register";
 }
 
-export function AuthPage({ mode }: AuthPageProps) {
+export default function AuthPage({ mode }: AuthPageProps) {
   const isRegister = mode === "register";
   const user = useAuthStore((state) => state.user);
   const login = useLogin();

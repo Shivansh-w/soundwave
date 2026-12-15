@@ -4,7 +4,7 @@ import { useAlbum } from "../hooks/useMusicQueries";
 import { getArtistName } from "../utils/music";
 import { TrackRow } from "../components/music/TrackRow";
 
-export function AlbumPage() {
+export default function AlbumPage() {
   const { albumId } = useParams();
   const album = useAlbum(albumId ?? "");
   if (!albumId) return <Navigate to="/albums" replace />;
@@ -59,7 +59,7 @@ export function AlbumPage() {
           <div className="overflow-hidden rounded-xl border border-white/5 bg-white/[0.025]">
             {currentAlbum.musics.map((music, index) => (
               <TrackRow
-                key={music._id}
+                key={music.id}
                 music={music}
                 index={index}
                 artist={currentAlbum.artist}

@@ -13,7 +13,7 @@ const palettes = [
 export function AlbumCard({ album, index }: { album: AlbumSummary; index: number }) {
   return (
     <Link
-      to={`/album/${encodeURIComponent(album._id)}`}
+      to={`/album/${encodeURIComponent(album.id)}`}
       className="group rounded-xl bg-white/[0.035] p-3 transition hover:bg-white/[0.08]"
     >
       <div className={`grid aspect-square place-items-center rounded-lg bg-gradient-to-br ${palettes[index % palettes.length]} text-5xl text-white/85`}>♪</div>

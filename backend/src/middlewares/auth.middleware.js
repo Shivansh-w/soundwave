@@ -1,43 +1,31 @@
 const jwt = require("jsonwebtoken");
 
+async function authenticate(req, res, next) {
+  const accessToken = req.cookies.access;
+  if (!accessToken) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+  try {
+    const decoded = jwt.verify(accessToken, process.env.JWT_SECRET);
+    if (!(decoded && ["user", "artist"].includes(decoded.role))) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+    req.user = decoded;
+    next();
+  } catch (error) {
+    console.error(error);
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+}
+
 async function authArtist(req, res, next) {
-  const token = req.cookies.token;
-  if (!token) {
-    return res.status(401).json({ message: "Unauthorized" });
-  }
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    if (decoded.role !== "artist") {
-      return res
-        .status(403)
-        .json({ message: "You don't have access to create music." });
-    }
-    req.user = decoded;
+  const userRole = req.user?.role;
+  if (userRole === "artist") {
     next();
-  } catch (error) {
-    console.error(error);
-    return res.status(401).json({ message: "Unauthorized" });
   }
+  return res
+    .status(403)
+    .json({ message: "You don't have access to perform this action." });
 }
 
-async function authUser(req, res, next) {
-  const token = req.cookies.token;
-  if (!token) {
-    return res.status(401).json({ message: "Unauthorized" });
-  }
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    if (decoded.role !== "user" && decoded.role !== "artist") {
-      return res
-        .status(403)
-        .json({ message: "You don't have access to this resource." });
-    }
-    req.user = decoded;
-    next();
-  } catch (error) {
-    console.error(error);
-    return res.status(401).json({ message: "Unauthorized" });
-  }
-}
-
-module.exports = { authArtist, authUser };
+module.exports = { authenticate, authArtist };

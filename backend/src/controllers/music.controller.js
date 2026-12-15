@@ -18,7 +18,7 @@ async function createMusic(req, res) {
     const music = await musicModel.create({
       uri: result.url,
       title,
-      artist: req.user.id,
+      artist: req.user.userId,
     });
 
     res.status(201).json({
@@ -43,7 +43,7 @@ async function createAlbum(req, res) {
 
     const album = await albumModel.create({
       title,
-      artist: req.user.id,
+      artist: req.user.userId,
       musics: musics,
     });
 

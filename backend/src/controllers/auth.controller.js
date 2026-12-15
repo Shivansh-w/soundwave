@@ -1,14 +1,28 @@
 const userModel = require("../models/user.model");
-const jwt = require("jsonwebtoken");
+const sessionModel = require("../models/session.model");
+const crypto = require("crypto");
+const {
+  refreshCookieOptions,
+  accessCookieOptions,
+  REFRESH_TTL,
+  signAccessToken,
+  hashToken,
+  createSessionAndTokens,
+} = require("../utils/authTokens");
 const bcrypt = require("bcryptjs");
 
-const cookieOptions = {
-  httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  maxAge: 24 * 60 * 60 * 1000, // 24 hours
-  sameSite: process.env.NODE_ENV === "production" ? "None" : "Lax",
-  path: "/",
-};
+async function getCurrentUser(req, res) {
+  try {
+    const user = await userModel.findById(req.user.userId);
+    if (!user) {
+      return res.status(401).json({ message: "User not found" });
+    }
+    return res.status(200).json({ user });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+}
 
 async function registerUser(req, res) {
   const { username, email, password, role = "user" } = req.body;
@@ -30,14 +44,8 @@ async function registerUser(req, res) {
     role,
   });
 
-  const token = jwt.sign(
-    {
-      id: user._id,
-      role: user.role,
-    },
-    process.env.JWT_SECRET,
-  );
-  res.cookie("token", token, cookieOptions);
+  await createSessionAndTokens(user, res);
+
   res.status(201).json({
     message: "User registered successfully",
     user: {
@@ -65,15 +73,7 @@ async function loginUser(req, res) {
     return res.status(401).json({ message: "Invalid credentials" });
   }
 
-  const token = jwt.sign(
-    {
-      id: user._id,
-      role: user.role,
-    },
-    process.env.JWT_SECRET,
-  );
-
-  res.cookie("token", token, cookieOptions);
+  await createSessionAndTokens(user, res);
 
   res.status(200).json({
     message: "User logged in successfully",
@@ -87,8 +87,70 @@ async function loginUser(req, res) {
 }
 
 async function logoutUser(req, res) {
-  res.clearCookie("token");
-  res.status(200).json({ message: "User logged out successfully" });
+  try {
+    const rawRefreshToken = req.cookies?.refresh;
+    if (rawRefreshToken) {
+      await sessionModel.deleteOne({ tokenHash: hashToken(rawRefreshToken) });
+    }
+    res.clearCookie("refresh", refreshCookieOptions);
+    res.clearCookie("access", accessCookieOptions);
+    return res.status(200).json({ message: "Logged out successfully" });
+  } catch (error) {
+    return res.status(500).json({ message: "Logout failed" });
+  }
 }
 
-module.exports = { registerUser, loginUser, logoutUser };
+async function refreshToken(req, res) {
+  try {
+    const refreshToken = req.cookies.refresh;
+    if (!refreshToken) {
+      return res.status(401).json({ message: "Refresh token missing!" });
+    }
+
+    const incomingHash = hashToken(refreshToken);
+    const newRefreshToken = crypto.randomBytes(32).toString("hex");
+    const newRefreshTokenHash = hashToken(newRefreshToken);
+    const session = await sessionModel.findOneAndUpdate(
+      { tokenHash: incomingHash, expiresAt: { $gt: new Date() } },
+      {
+        $set: {
+          tokenHash: newRefreshTokenHash,
+          expiresAt: new Date(Date.now() + REFRESH_TTL),
+        },
+      },
+      { returnDocument: "after" },
+    );
+
+    if (!session) {
+      res.clearCookie("refresh", refreshCookieOptions);
+      res.clearCookie("access", accessCookieOptions);
+      return res
+        .status(401)
+        .json({ message: "Invalid token or session expired!" });
+    }
+
+    const user = await userModel.findById(session.userId);
+
+    if (!user) {
+      await sessionModel.deleteOne({ _id: session._id });
+      res.clearCookie("refresh", refreshCookieOptions);
+      res.clearCookie("access", accessCookieOptions);
+      return res.status(404).json({ message: "User no longer exists" });
+    }
+
+    res.cookie("refresh", newRefreshToken, refreshCookieOptions);
+    res.cookie("access", signAccessToken(user), accessCookieOptions);
+
+    return res.status(200).json({ message: "Session refreshed successfully" });
+  } catch (error) {
+    return res.status(500).json({ message: "Could not refresh session" });
+  }
+}
+
+module.exports = {
+  registerUser,
+  loginUser,
+  logoutUser,
+  refreshToken,
+  getCurrentUser,
+};

@@ -14,7 +14,7 @@ import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { getArtistName } from "../utils/music";
 import { useAuthStore } from "../stores/authStore";
 
-export function AlbumsPage() {
+export default function AlbumsPage() {
   const role = useAuthStore((state) => state.user?.role);
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -34,7 +34,7 @@ export function AlbumsPage() {
   // oxlint-disable-next-line react/incompatible-library
   const table = useReactTable({
     data: filteredAlbums,
-    columns: [{ id: "album", accessorKey: "_id" }],
+    columns: [{ id: "album", accessorKey: "id" }],
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     initialState: { pagination: { pageIndex: 0, pageSize: 12 } },
@@ -90,7 +90,7 @@ export function AlbumsPage() {
             {pageRows.map((row) => {
               const album = row.original;
               return (
-                <AlbumCard key={album._id} album={album} index={row.index} />
+                <AlbumCard key={album.id} album={album} index={row.index} />
               );
             })}
           </div>

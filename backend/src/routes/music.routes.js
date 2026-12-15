@@ -8,16 +8,26 @@ const upload = multer({ storage: multer.memoryStorage() });
 
 router.post(
   "/upload",
+  authMiddleware.authenticate,
   authMiddleware.authArtist,
   upload.single("music"),
   musicController.createMusic,
 );
-router.post("/album", authMiddleware.authArtist, musicController.createAlbum);
-router.get("/", authMiddleware.authUser, musicController.getAllMusics);
-router.get("/albums", authMiddleware.authUser, musicController.getAllAlbums);
+router.post(
+  "/album",
+  authMiddleware.authenticate,
+  authMiddleware.authArtist,
+  musicController.createAlbum,
+);
+router.get("/", authMiddleware.authenticate, musicController.getAllMusics);
+router.get(
+  "/albums",
+  authMiddleware.authenticate,
+  musicController.getAllAlbums,
+);
 router.get(
   "/albums/:albumId",
-  authMiddleware.authUser,
+  authMiddleware.authenticate,
   musicController.getAlbumById,
 );
 

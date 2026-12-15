@@ -8,7 +8,7 @@ interface ProtectedRouteProps {
   children?: ReactNode;
 }
 
-export function ProtectedRoute({ roles, children }: ProtectedRouteProps) {
+export default function ProtectedRoute({ roles, children }: ProtectedRouteProps) {
   const user = useAuthStore((state) => state.user);
   if (!user) return <Navigate to="/login" replace />;
   if (roles && !roles.includes(user.role)) return <Navigate to="/" replace />;

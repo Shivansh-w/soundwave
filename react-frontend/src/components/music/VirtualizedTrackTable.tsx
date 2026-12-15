@@ -20,7 +20,7 @@ export function VirtualizedTrackTable({
   resetKey,
 }: VirtualizedTrackTableProps) {
   const isPlaying = usePlayerStore((state) => state.isPlaying);
-  const activeTrackId = usePlayerStore((state) => state.track?._id);
+  const activeTrackId = usePlayerStore((state) => state.track?.id);
   const onPlay = usePlayerStore((state) => state.playTrack);
   const setPlaying = usePlayerStore((state) => state.setPlaying);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -49,7 +49,7 @@ export function VirtualizedTrackTable({
             aria-label={`Play ${row.original.title}`}
             onClick={(event) => {
               event.stopPropagation();
-              if (row.original._id === activeTrackId) {
+              if (row.original.id === activeTrackId) {
                 setPlaying(!isPlaying);
               } else {
                 onPlay(row.original);
@@ -57,7 +57,7 @@ export function VirtualizedTrackTable({
             }}
             className="rounded-full px-3 py-2 text-sm text-[#1ed760] hover:bg-white/5"
           >
-            {isPlaying && row.original._id === activeTrackId ? "Ⅱ" : "▶"}
+            {isPlaying && row.original.id === activeTrackId ? "Ⅱ" : "▶"}
           </button>
         ),
       },
@@ -117,7 +117,7 @@ export function VirtualizedTrackTable({
                 }
               }}
               onClick={() => onPlay(row.original)}
-              className={`absolute left-0 grid w-full cursor-pointer grid-cols-[48px_minmax(180px,1fr)_minmax(140px,.7fr)_64px] items-center border-b border-white/5 px-0 text-sm hover:bg-white/[0.06] ${row.original._id === activeTrackId ? "bg-[#1ed760]/10" : ""}`}
+              className={`absolute left-0 grid w-full cursor-pointer grid-cols-[48px_minmax(180px,1fr)_minmax(140px,.7fr)_64px] items-center border-b border-white/5 px-0 text-sm hover:bg-white/[0.06] ${row.original.id === activeTrackId ? "bg-[#1ed760]/10" : ""}`}
               style={{
                 height: `${virtualRow.size}px`,
                 transform: `translateY(${virtualRow.start}px)`,

@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import axios from "axios";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
@@ -15,13 +16,28 @@ if (!rootElement) {
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: 1,
+      // Do not waste a delayed retry on terminal auth/permission/missing-resource errors
+      // (401s have already attempted token refresh inside api.ts's interceptor).
+      retry: (failureCount, error) => {
+        if (axios.isAxiosError(error)) {
+          const status = error.response?.status;
+          if (status === 401 || status === 403 || status === 404) {
+            return false;
+          }
+        }
+        return failureCount < 1;
+      },
       staleTime: 30_000,
     },
   },
 });
 
-registerUnauthorizedHandler(() => useAuthStore.getState().clearUser());
+// When refresh fails or a retried request remains unauthorized, wipe both
+// persisted user state and cached React Query responses.
+registerUnauthorizedHandler(() => {
+  useAuthStore.getState().clearUser();
+  queryClient.clear();
+});
 
 createRoot(rootElement).render(
   <StrictMode>

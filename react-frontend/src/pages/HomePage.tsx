@@ -8,7 +8,7 @@ import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { useAlbums, useMusics } from "../hooks/useMusicQueries";
 import { getArtistName } from "../utils/music";
 
-export function HomePage() {
+export default function HomePage() {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search, 250).trim().toLowerCase();
   const songs = useMusics();
@@ -103,7 +103,7 @@ export function HomePage() {
         >
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {visibleAlbums.slice(0, 5).map((album, index) => (
-              <AlbumCard key={album._id} album={album} index={index} />
+              <AlbumCard key={album.id} album={album} index={index} />
             ))}
           </div>
         </QueryState>

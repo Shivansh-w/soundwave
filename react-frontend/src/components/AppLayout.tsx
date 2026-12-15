@@ -5,7 +5,7 @@ import { Sidebar } from "./layout/Sidebar";
 import { TopBar } from "./layout/TopBar";
 import { getNavigationForRole } from "./layout/navigation";
 
-export function AppLayout() {
+export default function AppLayout() {
   const user = useAuthStore((state) => state.user);
 
   if (!user) {

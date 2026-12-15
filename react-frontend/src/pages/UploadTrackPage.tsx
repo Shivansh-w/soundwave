@@ -8,7 +8,7 @@ import { FileField } from "../components/ui/FileField";
 import { InlineAlert } from "../components/ui/InlineAlert";
 import { TextField } from "../components/ui/TextField";
 
-export function UploadTrackPage() {
+export default function UploadTrackPage() {
   const user = useAuthStore((state) => state.user);
   const uploadFormRef = useRef<HTMLFormElement>(null);
   const upload = useUploadMusic();
