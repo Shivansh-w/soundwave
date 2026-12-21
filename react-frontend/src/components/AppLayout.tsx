@@ -4,9 +4,12 @@ import { AudioPlayer } from "./AudioPlayer";
 import { Sidebar } from "./layout/Sidebar";
 import { TopBar } from "./layout/TopBar";
 import { getNavigationForRole } from "./layout/navigation";
+import { useState } from "react";
+import { AiDjChat } from "./ai/AiDjChat";
 
 export default function AppLayout() {
   const user = useAuthStore((state) => state.user);
+  const [isDjOpen, setIsDjOpen] = useState(false);
 
   if (!user) {
     return <Navigate to="/login" replace />;
@@ -23,6 +26,22 @@ export default function AppLayout() {
           <Outlet />
         </div>
       </main>
+      <div
+        className={
+          isDjOpen
+            ? "fixed inset-x-3 bottom-36 z-50 sm:inset-x-auto sm:bottom-40 sm:right-6 sm:w-96 shadow-2xl"
+            : "hidden"
+        }
+      >
+        <AiDjChat />
+      </div>
+      <button
+        type="button"
+        onClick={() => setIsDjOpen((prev) => !prev)}
+        className="fixed bottom-24 right-6 z-40 px-4 py-2.5 rounded-full bg-emerald-500 text-black font-semibold text-sm shadow-lg hover:bg-emerald-400 transition"
+      >
+        {isDjOpen ? "Close DJ" : "Ask AI DJ"}
+      </button>
       <AudioPlayer />
     </div>
   );

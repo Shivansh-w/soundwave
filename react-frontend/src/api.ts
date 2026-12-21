@@ -95,7 +95,7 @@ function resetAuthCycle() {
  * and albums simultaneously) MUST await the same promise instead of firing multiple
  * /refresh requests that would invalidate each other.
  */
-async function refreshSession(): Promise<ApiMessage> {
+export async function refreshSession(): Promise<ApiMessage> {
   if (!refreshPromise) {
     const startGeneration = authGeneration;
     const activeRefresh = refreshClient
@@ -195,7 +195,7 @@ export const authApi = {
 
 export const musicApi = {
   list: async (): Promise<MusicListResponse> =>
-    (await api.get<MusicListResponse>("/api/music/")).data,
+    (await api.get<MusicListResponse>("/api/music")).data,
   listAlbums: async (): Promise<AlbumListResponse> =>
     (await api.get<AlbumListResponse>("/api/music/albums")).data,
   album: async (albumId: string): Promise<AlbumResponse> =>
