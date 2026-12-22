@@ -13,11 +13,29 @@ router.post(
   upload.single("music"),
   musicController.createMusic,
 );
+router.delete(
+  "/:id",
+  authMiddleware.authenticate,
+  authMiddleware.authArtist,
+  musicController.deleteMusic,
+);
 router.post(
   "/album",
   authMiddleware.authenticate,
   authMiddleware.authArtist,
   musicController.createAlbum,
+);
+router.delete(
+  "/album/:id",
+  authMiddleware.authenticate,
+  authMiddleware.authArtist,
+  musicController.deleteAlbum,
+);
+router.delete(
+  "/album/:albumId/music/:musicId",
+  authMiddleware.authenticate,
+  authMiddleware.authArtist,
+  musicController.removeMusicFromAlbum,
 );
 router.get("/", authMiddleware.authenticate, musicController.getAllMusics);
 router.get(

@@ -17,7 +17,18 @@ export function TopBar({ navigation }: { navigation: NavigationItem[] }) {
             {getErrorMessage(logout.error)}
           </InlineAlert>
         )}
-        <Button variant="ghost" type="button" loading={logout.isPending} loadingText="Signing out…" onClick={() => logout.mutate()} className="w-full">
+        <Button
+          variant="ghost"
+          type="button"
+          loading={logout.isPending}
+          loadingText="Signing out…"
+          onClick={() => {
+            if (window.confirm("Are you sure you want to sign out?")) {
+              logout.mutate();
+            }
+          }}
+          className="w-full"
+        >
           Sign out
         </Button>
       </div>

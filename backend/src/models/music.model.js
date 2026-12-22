@@ -14,6 +14,10 @@ const musicSchema = new mongoose.Schema({
     ref: "User",
     required: true,
   },
+  fileId: {
+    type: String,
+    required: true,
+  },
 });
 
 const musicModel = mongoose.model("Music", musicSchema);

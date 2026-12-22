@@ -15,7 +15,14 @@ export function useAudioPlayer(audioRef: RefObject<HTMLAudioElement | null>) {
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !track) {
+    if (!audio) {
+      return;
+    }
+
+    if (!track) {
+      if (!audio.paused) {
+        audio.pause();
+      }
       return;
     }
 

@@ -7,11 +7,11 @@ async function authenticate(req, res, next) {
   }
   try {
     const decoded = jwt.verify(accessToken, process.env.JWT_SECRET);
-    if (!(decoded && ["user", "artist"].includes(decoded.role))) {
+    if (typeof decoded !== "object" || !decoded.userId) {
       return res.status(403).json({ message: "Unauthorized" });
     }
     req.user = decoded;
-    next();
+    return next();
   } catch (error) {
     console.error(error);
     return res.status(401).json({ message: "Unauthorized" });
@@ -21,7 +21,7 @@ async function authenticate(req, res, next) {
 async function authArtist(req, res, next) {
   const userRole = req.user?.role;
   if (userRole === "artist") {
-    next();
+    return next();
   }
   return res
     .status(403)

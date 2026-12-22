@@ -59,7 +59,10 @@ export function AiDjChat() {
       </div>
 
       {/* Input Bar */}
-      <form onSubmit={handleSubmit} className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+      <form
+        onSubmit={handleSubmit}
+        className="flex items-center gap-1.5 sm:gap-2 min-w-0"
+      >
         <input
           type="text"
           value={input}

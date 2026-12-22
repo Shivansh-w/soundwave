@@ -1,7 +1,7 @@
+const mongoose = require("mongoose");
 const musicModel = require("../models/music.model");
 const albumModel = require("../models/album.model");
-const { uploadFile } = require("../services/storage.service");
-const jwt = require("jsonwebtoken");
+const { uploadFile, deleteFile } = require("../services/storage.service");
 
 async function createMusic(req, res) {
   try {
@@ -19,6 +19,7 @@ async function createMusic(req, res) {
       uri: result.url,
       title,
       artist: req.user.userId,
+      fileId: result.fileId,
     });
 
     res.status(201).json({
@@ -34,6 +35,40 @@ async function createMusic(req, res) {
     res
       .status(500)
       .json({ message: "Error creating music", error: error.message });
+  }
+}
+
+async function deleteMusic(req, res) {
+  try {
+    const { id } = req.params;
+    const artistId = req.user?.userId;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid music ID" });
+    }
+
+    const music = await musicModel.findById(id);
+    if (!music) {
+      return res.status(404).json({ message: "Music not found" });
+    }
+    if (music.artist.toString() !== artistId.toString()) {
+      return res
+        .status(403)
+        .json({ message: "You are not authorised to delete this track" });
+    }
+    await albumModel.updateMany(
+      { musics: music._id },
+      { $pull: { musics: music._id } },
+    );
+    await music.deleteOne();
+
+    if (music.fileId) {
+      await deleteFile(music.fileId);
+    }
+    return res.status(200).json({ message: "Music deleted successfully" });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Failed to delete music" });
   }
 }
 
@@ -63,6 +98,80 @@ async function createAlbum(req, res) {
   }
 }
 
+async function deleteAlbum(req, res) {
+  try {
+    const { id } = req.params;
+    const artistId = req.user.userId;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid album ID" });
+    }
+
+    const album = await albumModel.findById(id);
+
+    if (!album) {
+      return res.status(404).json({ message: "Album not found" });
+    }
+
+    if (album.artist.toString() !== artistId.toString()) {
+      return res
+        .status(403)
+        .json({ message: "You can only delete your own albums" });
+    }
+
+    await album.deleteOne();
+
+    return res.status(200).json({ message: "Album deleted successfully" });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Failed to delete album" });
+  }
+}
+
+async function removeMusicFromAlbum(req, res) {
+  try {
+    const { albumId, musicId } = req.params;
+    const artistId = req.user.userId;
+
+    if (
+      !mongoose.Types.ObjectId.isValid(albumId) ||
+      !mongoose.Types.ObjectId.isValid(musicId)
+    ) {
+      return res.status(400).json({ message: "Invalid album or music ID" });
+    }
+
+    const album = await albumModel.findById(albumId);
+    if (!album) {
+      return res.status(404).json({ message: "Album not found" });
+    }
+
+    if (album.artist.toString() !== artistId.toString()) {
+      return res
+        .status(403)
+        .json({ message: "You can only edit your own albums" });
+    }
+
+    const hasTrack = album.musics.some((id) => id.toString() === musicId);
+    if (!hasTrack) {
+      return res.status(404).json({ message: "Music not found in this album" });
+    }
+
+    await albumModel.updateOne(
+      { _id: album._id },
+      { $pull: { musics: musicId } },
+    );
+
+    return res
+      .status(200)
+      .json({ message: "Track removed from album successfully" });
+  } catch (error) {
+    console.error(error);
+    return res
+      .status(500)
+      .json({ message: "Failed to remove track from album" });
+  }
+}
+
 async function getAllMusics(req, res) {
   const musics = await musicModel.find().populate("artist", "username email");
 
@@ -84,7 +193,11 @@ async function getAlbumById(req, res) {
     const album = await albumModel
       .findById(albumId)
       .populate("artist", "username email")
-      .populate("musics", "title uri");
+      .populate({
+        path: "musics",
+        select: "title uri artist",
+        populate: { path: "artist", select: "username" },
+      });
 
     if (!album) {
       return res.status(404).json({ message: "Album not found" });
@@ -100,7 +213,10 @@ async function getAlbumById(req, res) {
 
 module.exports = {
   createMusic,
+  deleteMusic,
   createAlbum,
+  deleteAlbum,
+  removeMusicFromAlbum,
   getAllMusics,
   getAllAlbums,
   getAlbumById,

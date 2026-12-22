@@ -206,8 +206,26 @@ export const musicApi = {
     ).data,
   upload: async (formData: FormData): Promise<CreatedMusic> =>
     (await api.post<CreatedMusic>("/api/music/upload", formData)).data,
+  deleteMusic: async (musicId: string): Promise<ApiMessage> =>
+    (await api.delete<ApiMessage>(`/api/music/${encodeURIComponent(musicId)}`))
+      .data,
   createAlbum: async (input: CreateAlbumInput): Promise<CreatedAlbum> =>
     (await api.post<CreatedAlbum>("/api/music/album", input)).data,
+  deleteAlbum: async (albumId: string): Promise<ApiMessage> =>
+    (
+      await api.delete<ApiMessage>(
+        `/api/music/album/${encodeURIComponent(albumId)}`,
+      )
+    ).data,
+  removeMusicFromAlbum: async (
+    albumId: string,
+    musicId: string,
+  ): Promise<ApiMessage> =>
+    (
+      await api.delete<ApiMessage>(
+        `/api/music/album/${encodeURIComponent(albumId)}/music/${encodeURIComponent(musicId)}`,
+      )
+    ).data,
 };
 
 export function getErrorMessage(error: unknown): string {
