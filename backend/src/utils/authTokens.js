@@ -3,8 +3,8 @@ const crypto = require("crypto");
 const sessionModel = require("../models/session.model");
 
 const isProd = process.env.NODE_ENV === "production";
-const ACCESS_TTL = 15 * 60 * 1000; // 15 minutes in milliseconds const
-const REFRESH_TTL = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds const
+const ACCESS_TTL = 15 * 60 * 1000;
+const REFRESH_TTL = 7 * 24 * 60 * 60 * 1000;
 
 const accessCookieOptions = {
   httpOnly: true,

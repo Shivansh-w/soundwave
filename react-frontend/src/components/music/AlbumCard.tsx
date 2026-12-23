@@ -1,3 +1,4 @@
+import { Music2 } from "lucide-react";
 import { Link } from "react-router";
 import { getErrorMessage } from "../../api";
 import { useDeleteAlbum } from "../../hooks/useMusicQueries";
@@ -22,7 +23,9 @@ export function AlbumCard({ album, index }: { album: AlbumSummary; index: number
   return (
     <div className="group relative rounded-xl bg-white/[0.035] transition hover:bg-white/[0.08]">
       <Link to={`/album/${encodeURIComponent(album.id)}`} className="block p-3">
-        <div className={`grid aspect-square place-items-center rounded-lg bg-gradient-to-br ${palettes[index % palettes.length]} text-5xl text-white/85`}>♪</div>
+        <div className={`grid aspect-square place-items-center rounded-lg bg-gradient-to-br ${palettes[index % palettes.length]} text-white/85`}>
+          <Music2 className="size-12" aria-hidden="true" />
+        </div>
         <p className="mt-3 truncate text-sm font-bold">{album.title}</p>
         <p className="mt-1 truncate text-xs text-white/45">{getArtistName(album.artist)}</p>
       </Link>

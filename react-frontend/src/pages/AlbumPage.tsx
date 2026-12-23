@@ -1,3 +1,4 @@
+import { ArrowLeft, Music2 } from "lucide-react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import { getErrorMessage } from "../api";
 import {
@@ -40,8 +41,12 @@ export default function AlbumPage() {
 
   return (
     <div>
-      <Link to="/albums" className="text-sm text-white/50 hover:text-white">
-        ← Back to library
+      <Link
+        to="/albums"
+        className="inline-flex items-center gap-1.5 text-sm text-white/50 hover:text-white"
+      >
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        Back to library
       </Link>
       {deleteAlbum.isError && (
         <InlineAlert tone="error" className="mt-4">
@@ -50,8 +55,8 @@ export default function AlbumPage() {
       )}
       <section className="mt-6 flex flex-col gap-6 rounded-2xl bg-gradient-to-br from-[#263b31] to-[#151817] p-6 sm:flex-row sm:items-end sm:justify-between sm:p-9">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end">
-          <div className="grid size-44 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#1ed760] to-emerald-950 text-7xl text-white shadow-xl shadow-black/20">
-            ♪
+          <div className="grid size-44 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#1ed760] to-emerald-950 text-white shadow-xl shadow-black/20">
+            <Music2 className="size-16" aria-hidden="true" />
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/55">

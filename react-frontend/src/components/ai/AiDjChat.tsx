@@ -2,7 +2,6 @@
 import { useState, type FormEvent } from "react";
 import { useChat } from "@ai-sdk/react";
 import { djChatTransport } from "../../aiTransport";
-// import { djChatTransport } from "../lib/aiTransport";
 
 export function AiDjChat() {
   const [input, setInput] = useState("");

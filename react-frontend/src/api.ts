@@ -194,10 +194,18 @@ export const authApi = {
 };
 
 export const musicApi = {
-  list: async (): Promise<MusicListResponse> =>
-    (await api.get<MusicListResponse>("/api/music")).data,
-  listAlbums: async (): Promise<AlbumListResponse> =>
-    (await api.get<AlbumListResponse>("/api/music/albums")).data,
+  list: async (page = 1, search = ""): Promise<MusicListResponse> =>
+    (
+      await api.get<MusicListResponse>("/api/music", {
+        params: search ? { page, search } : { page },
+      })
+    ).data,
+  listAlbums: async (page = 1, search = ""): Promise<AlbumListResponse> =>
+    (
+      await api.get<AlbumListResponse>("/api/music/albums", {
+        params: search ? { page, search } : { page },
+      })
+    ).data,
   album: async (albumId: string): Promise<AlbumResponse> =>
     (
       await api.get<AlbumResponse>(

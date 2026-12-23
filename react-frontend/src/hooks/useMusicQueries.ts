@@ -1,14 +1,39 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { musicApi } from "../api";
 import { musicKeys } from "../queryKeys";
 import { usePlayerStore } from "../stores/playerStore";
 
-export function useMusics() {
-  return useQuery({ queryKey: musicKeys.list(), queryFn: musicApi.list });
+export function useInfiniteMusics(search = "") {
+  const trimmedSearch = search.trim();
+  const isSearching = trimmedSearch.length > 0;
+
+  return useInfiniteQuery({
+    queryKey: musicKeys.list(trimmedSearch),
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      musicApi.list(pageParam, isSearching ? trimmedSearch : ""),
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.hasNextPage ? allPages.length + 1 : undefined,
+  });
 }
 
-export function useAlbums() {
-  return useQuery({ queryKey: musicKeys.albums, queryFn: musicApi.listAlbums });
+export function useInfiniteAlbums(search = "") {
+  const trimmedSearch = search.trim();
+  const isSearching = trimmedSearch.length > 0;
+
+  return useInfiniteQuery({
+    queryKey: musicKeys.albums(trimmedSearch),
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      musicApi.listAlbums(pageParam, isSearching ? trimmedSearch : ""),
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.hasNextPage ? allPages.length + 1 : undefined,
+  });
 }
 
 export function useAlbum(albumId: string) {
@@ -37,7 +62,7 @@ export function useDeleteMusic() {
       }
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: musicKeys.all }),
-        queryClient.invalidateQueries({ queryKey: musicKeys.albums }),
+        queryClient.invalidateQueries({ queryKey: musicKeys.albumsAll }),
         queryClient.invalidateQueries({ queryKey: ["album"] }),
       ]);
     },
@@ -51,7 +76,7 @@ export function useCreateAlbum() {
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: musicKeys.all }),
-        queryClient.invalidateQueries({ queryKey: musicKeys.albums }),
+        queryClient.invalidateQueries({ queryKey: musicKeys.albumsAll }),
       ]);
     },
   });
@@ -66,7 +91,7 @@ export function useDeleteAlbum() {
         usePlayerStore.getState().clearTrack();
       }
       queryClient.removeQueries({ queryKey: musicKeys.album(albumId) });
-      await queryClient.invalidateQueries({ queryKey: musicKeys.albums });
+      await queryClient.invalidateQueries({ queryKey: musicKeys.albumsAll });
     },
   });
 }
@@ -81,7 +106,9 @@ export function useRemoveMusicFromAlbum() {
       if (player.albumId === albumId && player.track?.id === musicId) {
         player.clearTrack();
       }
-      await queryClient.invalidateQueries({ queryKey: musicKeys.album(albumId) });
+      await queryClient.invalidateQueries({
+        queryKey: musicKeys.album(albumId),
+      });
     },
   });
 }

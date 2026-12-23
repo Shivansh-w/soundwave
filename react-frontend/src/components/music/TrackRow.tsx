@@ -1,3 +1,4 @@
+import { Pause, Play } from "lucide-react";
 import { usePlayerStore } from "../../stores/playerStore";
 import type { ArtistSummary, Music } from "../../types";
 import { getArtistName } from "../../utils/music";
@@ -56,7 +57,11 @@ export function TrackRow({
           </span>
         </span>
         <span className="text-xs text-white/35 group-hover:text-[#1ed760]">
-          {active && isPlaying ? "Ⅱ" : "▶"}
+          {active && isPlaying ? (
+            <Pause className="size-3.5 fill-current" aria-hidden="true" />
+          ) : (
+            <Play className="size-3.5 fill-current" aria-hidden="true" />
+          )}
         </span>
       </button>
       {canRemove && onRemove && (

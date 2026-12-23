@@ -1,3 +1,4 @@
+import { Music2, Pause, Play } from "lucide-react";
 import { useRef } from "react";
 import { useAudioPlayer } from "../hooks/useAudioPlayer";
 import { getArtistName } from "../utils/music";
@@ -31,8 +32,8 @@ export function AudioPlayer() {
       <audio ref={audioRef} {...audioProps} />
       <div className="mx-auto grid max-w-[1600px] grid-cols-[1fr_auto_1fr] items-center gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="grid size-11 shrink-0 place-items-center rounded-md bg-gradient-to-br from-emerald-500 to-teal-900 text-lg font-bold text-white">
-            ♪
+          <div className="grid size-11 shrink-0 place-items-center rounded-md bg-gradient-to-br from-emerald-500 to-teal-900 text-white">
+            <Music2 className="size-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-white">
@@ -54,7 +55,14 @@ export function AudioPlayer() {
             disabled={!track}
             onClick={togglePlay}
           >
-            {isPlaying ? "Ⅱ" : "▶"}
+            {isPlaying ? (
+              <Pause className="size-4 fill-current" aria-hidden="true" />
+            ) : (
+              <Play
+                className="size-4 translate-x-[1px] fill-current"
+                aria-hidden="true"
+              />
+            )}
           </button>
           <div className="hidden w-[min(42vw,520px)] items-center gap-2 sm:flex">
             <span className="w-9 text-right text-[10px] tabular-nums text-white/45">

@@ -1,9 +1,9 @@
 const express = require("express");
 const authMiddleware = require("../middlewares/auth.middleware");
-const { aiHealthPing } = require("../controllers/ai.controller");
+const { getAiChatResp } = require("../controllers/ai.controller");
 
 const router = express.Router();
 
-router.post("/chat", authMiddleware.authenticate, aiHealthPing);
+router.post("/chat", authMiddleware.authenticate, getAiChatResp);
 
 module.exports = router;

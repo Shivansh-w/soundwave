@@ -1,3 +1,4 @@
+import { Pause, Play } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
@@ -97,7 +98,11 @@ export function VirtualizedTrackTable({
                 }}
                 className="rounded-full px-2.5 py-2 text-sm text-[#1ed760] hover:bg-white/5"
               >
-                {isPlaying && row.original.id === activeTrackId ? "Ⅱ" : "▶"}
+                {isPlaying && row.original.id === activeTrackId ? (
+                  <Pause className="size-4 fill-current" aria-hidden="true" />
+                ) : (
+                  <Play className="size-4 fill-current" aria-hidden="true" />
+                )}
               </button>
             </div>
           );

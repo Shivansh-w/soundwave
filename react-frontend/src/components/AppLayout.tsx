@@ -5,6 +5,7 @@ import { Sidebar } from "./layout/Sidebar";
 import { TopBar } from "./layout/TopBar";
 import { getNavigationForRole } from "./layout/navigation";
 import { useState } from "react";
+import { MessageCircle, X } from "lucide-react";
 import { AiDjChat } from "./ai/AiDjChat";
 
 export default function AppLayout() {
@@ -29,7 +30,7 @@ export default function AppLayout() {
       <div
         className={
           isDjOpen
-            ? "fixed inset-x-3 bottom-36 z-50 sm:inset-x-auto sm:bottom-40 sm:right-6 sm:w-96 shadow-2xl"
+            ? "fixed inset-x-3 bottom-36 z-50 sm:inset-x-auto sm:bottom-40 sm:right-4 sm:w-96 shadow-2xl"
             : "hidden"
         }
       >
@@ -37,10 +38,16 @@ export default function AppLayout() {
       </div>
       <button
         type="button"
+        aria-label={isDjOpen ? "Close AI DJ chat" : "Open AI DJ chat"}
+        aria-expanded={isDjOpen}
         onClick={() => setIsDjOpen((prev) => !prev)}
-        className="fixed bottom-24 right-6 z-40 px-4 py-2.5 rounded-full bg-emerald-500 text-black font-semibold text-sm shadow-lg hover:bg-emerald-400 transition"
+        className="fixed bottom-24 right-4 z-40 grid size-12 place-items-center rounded-full bg-emerald-500 text-black shadow-lg hover:bg-emerald-400 transition"
       >
-        {isDjOpen ? "Close DJ" : "Ask AI DJ"}
+        {isDjOpen ? (
+          <X className="size-5" aria-hidden="true" />
+        ) : (
+          <MessageCircle className="size-6" aria-hidden="true" />
+        )}
       </button>
       <AudioPlayer />
     </div>

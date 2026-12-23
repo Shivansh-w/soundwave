@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { Music } from "../types";
 
-export interface PlayerState {
+interface PlayerState {
   track: Music | null;
   albumId: string | null;
   isPlaying: boolean;

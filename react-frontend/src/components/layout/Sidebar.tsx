@@ -1,3 +1,4 @@
+import { Music2 } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import type { AuthUser } from "../../types";
 import type { NavigationItem } from "./navigation";
@@ -18,23 +19,24 @@ export function Sidebar({
           className="flex items-center gap-2 text-xl font-black tracking-tight"
         >
           <span className="grid size-8 place-items-center rounded-full bg-[#1ed760] text-black">
-            ♪
+            <Music2 className="size-4" aria-hidden="true" />
           </span>
           soundwave
         </Link>
         <nav className="mt-7 space-y-1">
-          {navigation.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${location.pathname === item.to ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white"}`}
-            >
-              <span className="w-5 text-center" aria-hidden="true">
-                {item.icon}
-              </span>
-              {item.label}
-            </Link>
-          ))}
+          {navigation.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${location.pathname === item.to ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white"}`}
+              >
+                <Icon className="size-4 shrink-0" aria-hidden="true" />
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
       </div>
       <div className="flex min-h-0 flex-1 flex-col rounded-xl bg-[#151617] p-5">

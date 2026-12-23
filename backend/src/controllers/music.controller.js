@@ -1,7 +1,27 @@
 const mongoose = require("mongoose");
 const musicModel = require("../models/music.model");
 const albumModel = require("../models/album.model");
+const userModel = require("../models/user.model");
 const { uploadFile, deleteFile } = require("../services/storage.service");
+const {
+  MAX_MUSIC_LIMIT,
+  MAX_ALBUM_LIMIT,
+  escapeRegex,
+} = require("../utils/music");
+
+async function buildSearchFilter(rawSearch) {
+  const search = typeof rawSearch === "string" ? rawSearch.trim() : "";
+  if (!search) {
+    return {};
+  }
+  const searchRegex = new RegExp(escapeRegex(search), "i");
+  const matchingArtists = await userModel
+    .find({ username: searchRegex })
+    .distinct("_id");
+  return {
+    $or: [{ title: searchRegex }, { artist: { $in: matchingArtists } }],
+  };
+}
 
 async function createMusic(req, res) {
   try {
@@ -173,18 +193,59 @@ async function removeMusicFromAlbum(req, res) {
 }
 
 async function getAllMusics(req, res) {
-  const musics = await musicModel.find().populate("artist", "username email");
+  try {
+    const page = Math.max(Number.parseInt(req.query.page, 10) || 1, 1);
+    const limit = MAX_MUSIC_LIMIT;
+    const skip = (page - 1) * limit;
+    const filter = await buildSearchFilter(req.query.search);
 
-  res.status(200).json({ message: "Musics fetched successfully", musics });
+    const rawMusics = await musicModel
+      .find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit + 1)
+      .select("title uri artist")
+      .populate("artist", "username");
+
+    const hasNextPage = rawMusics.length > limit;
+    const musics = hasNextPage ? rawMusics.slice(0, limit) : rawMusics;
+
+    return res.status(200).json({
+      message: "Musics fetched successfully",
+      musics,
+      hasNextPage,
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Failed to fetch musics" });
+  }
 }
 
 async function getAllAlbums(req, res) {
-  const albums = await albumModel
-    .find()
-    .select("title artist")
-    .populate("artist", "username email");
+  try {
+    const page = Math.max(Number.parseInt(req.query.page, 10) || 1, 1);
+    const limit = MAX_ALBUM_LIMIT;
+    const skip = (page - 1) * limit;
+    const filter = await buildSearchFilter(req.query.search);
 
-  res.status(200).json({ message: "Albums fetched successfully", albums });
+    const rawAlbums = await albumModel
+      .find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit + 1)
+      .select("title artist")
+      .populate("artist", "username");
+
+    const hasNextPage = rawAlbums.length > limit;
+    const albums = hasNextPage ? rawAlbums.slice(0, limit) : rawAlbums;
+
+    res
+      .status(200)
+      .json({ message: "Albums fetched successfully", albums, hasNextPage });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Failed to fetch albums" });
+  }
 }
 
 async function getAlbumById(req, res) {
@@ -192,7 +253,7 @@ async function getAlbumById(req, res) {
     const { albumId } = req.params;
     const album = await albumModel
       .findById(albumId)
-      .populate("artist", "username email")
+      .populate("artist", "username")
       .populate({
         path: "musics",
         select: "title uri artist",

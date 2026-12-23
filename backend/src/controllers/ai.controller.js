@@ -1,11 +1,10 @@
 const ai = require("ai");
 const { DJ_SYSTEM_PROMPT, djModel } = require("../config/ai.config");
 
-async function aiHealthPing(req, res) {
+async function getAiChatResp(req, res) {
   try {
     const messages = req.body.messages;
 
-    // if (!messages || typeof messages !== "string" || !messages.trim()) {
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ message: "Messages array is required" });
     }
@@ -18,7 +17,6 @@ async function aiHealthPing(req, res) {
       messages: modelMessages,
     });
 
-    // return res.status(200).json({ reply: text });
     await ai.pipeUIMessageStreamToResponse({
       response: res,
       stream: ai.toUIMessageStream({ stream: text.stream }),
@@ -29,4 +27,4 @@ async function aiHealthPing(req, res) {
   }
 }
 
-module.exports = { aiHealthPing };
+module.exports = { getAiChatResp };

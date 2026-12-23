@@ -1,3 +1,4 @@
+import { Music2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router";
 import { getErrorMessage } from "../api";
@@ -47,7 +48,9 @@ export default function AuthPage({ mode }: AuthPageProps) {
       <div className="pointer-events-none absolute -top-40 left-1/2 size-[520px] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-[120px]" />
       <section className="relative w-full max-w-md rounded-2xl border border-white/10 bg-[#141615] p-7 shadow-2xl shadow-black/30 sm:p-10">
         <Link to="/login" className="flex justify-center gap-2 text-lg font-black">
-          <span className="grid size-7 place-items-center rounded-full bg-[#1ed760] text-black">♪</span>
+          <span className="grid size-7 place-items-center rounded-full bg-[#1ed760] text-black">
+            <Music2 className="size-4" aria-hidden="true" />
+          </span>
           soundwave
         </Link>
         <h1 className="mt-8 text-center text-3xl font-bold tracking-tight">{isRegister ? "Create your account" : "Welcome back"}</h1>

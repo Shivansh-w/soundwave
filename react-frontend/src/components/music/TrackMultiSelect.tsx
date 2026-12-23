@@ -1,45 +1,37 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import type { Music } from "../../types";
 import { getArtistName } from "../../utils/music";
-import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { SearchInput } from "../ui/SearchInput";
 import { Button } from "../ui/Button";
+import { InlineAlert } from "../ui/InlineAlert";
 
 interface TrackMultiSelectProps {
   tracks: Music[];
   selectedIds: Set<string>;
   onChange: (ids: Set<string>) => void;
-  resetKey: number;
+  search: string;
+  onSearchChange: (value: string) => void;
+  searchQuery: string;
+  isLoading: boolean;
+  error?: string;
 }
 
 export function TrackMultiSelect({
   tracks,
   selectedIds,
   onChange,
-  resetKey,
+  search,
+  onSearchChange,
+  searchQuery,
+  isLoading,
+  error,
 }: TrackMultiSelectProps) {
-  const [search, setSearch] = useState("");
-  const debouncedSearch = useDebouncedValue(search, 250).trim().toLowerCase();
   const scrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setSearch("");
-  }, [resetKey]);
-
-  const filteredTracks = useMemo(
-    () =>
-      tracks.filter((track) =>
-        `${track.title} ${getArtistName(track.artist)}`
-          .toLowerCase()
-          .includes(debouncedSearch),
-      ),
-    [debouncedSearch, tracks],
-  );
 
   // oxlint-disable-next-line react/incompatible-library
   const virtualizer = useVirtualizer({
-    count: filteredTracks.length,
+    count: tracks.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => 44,
     overscan: 8,
@@ -47,7 +39,7 @@ export function TrackMultiSelect({
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
-  }, [debouncedSearch]);
+  }, [searchQuery]);
 
   const toggle = (id: string) => {
     const next = new Set(selectedIds);
@@ -62,7 +54,7 @@ export function TrackMultiSelect({
       <SearchInput
         label="Search tracks"
         value={search}
-        onChange={(event) => setSearch(event.currentTarget.value)}
+        onChange={(event) => onSearchChange(event.currentTarget.value)}
         placeholder="Search tracks or artists"
         className="rounded-lg py-2"
       />
@@ -79,13 +71,17 @@ export function TrackMultiSelect({
           </Button>
         )}
       </div>
-      {tracks.length === 0 ? (
+      {isLoading ? (
         <p className="rounded-lg border border-white/8 p-4 text-sm text-white/45">
-          Upload a track first to add it to an album.
+          Loading tracks…
         </p>
-      ) : filteredTracks.length === 0 ? (
+      ) : error ? (
+        <InlineAlert tone="error">{error}</InlineAlert>
+      ) : tracks.length === 0 ? (
         <p className="rounded-lg border border-white/8 p-4 text-sm text-white/45">
-          No tracks match that search.
+          {searchQuery
+            ? "No tracks match that search."
+            : "Upload a track first to add it to an album."}
         </p>
       ) : (
         <div
@@ -97,7 +93,7 @@ export function TrackMultiSelect({
             style={{ height: `${virtualizer.getTotalSize()}px` }}
           >
             {virtualizer.getVirtualItems().map((virtualRow) => {
-              const track = filteredTracks[virtualRow.index];
+              const track = tracks[virtualRow.index];
               return (
                 <label
                   key={track.id}

@@ -1,6 +1,5 @@
-// src/lib/aiTransport.ts
-import { DefaultChatTransport } from "ai"; // or "ai/ui"
-import { refreshSession } from "./api";
+import { DefaultChatTransport } from "ai";
+import { apiUrl, refreshSession } from "./api";
 
 const fetchWithAuthRefresh: typeof fetch = async (input, init) => {
   const requestOptions: RequestInit = {
@@ -25,7 +24,7 @@ const fetchWithAuthRefresh: typeof fetch = async (input, init) => {
 };
 
 export const djChatTransport = new DefaultChatTransport({
-  api: `${import.meta.env.VITE_API_URL || ""}/api/ai/chat`,
+  api: `${apiUrl}/api/ai/chat`,
   credentials: "include",
   fetch: fetchWithAuthRefresh,
 });

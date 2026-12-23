@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useCreateAlbum, useMusics } from "../hooks/useMusicQueries";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useDebouncedValue } from "../hooks/useDebouncedValue";
+import { useCreateAlbum, useInfiniteMusics } from "../hooks/useMusicQueries";
 import { TrackMultiSelect } from "../components/music/TrackMultiSelect";
 import { Button } from "../components/ui/Button";
 import { InlineAlert } from "../components/ui/InlineAlert";
@@ -14,11 +15,16 @@ interface CreateAlbumPopupProps {
 export function CreateAlbumPopup({ isOpen, onClose }: CreateAlbumPopupProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [title, setTitle] = useState("");
+  const [trackSearch, setTrackSearch] = useState("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [validationError, setValidationError] = useState("");
-  const [resetKey, setResetKey] = useState(0);
-  const songs = useMusics();
+  const debouncedSearch = useDebouncedValue(trackSearch, 350).trim();
+  const songs = useInfiniteMusics(debouncedSearch);
   const createAlbum = useCreateAlbum();
+  const allSongs = useMemo(
+    () => songs.data?.pages.flatMap((page) => page.musics) ?? [],
+    [songs.data],
+  );
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -29,9 +35,9 @@ export function CreateAlbumPopup({ isOpen, onClose }: CreateAlbumPopupProps) {
 
   function closeAndReset() {
     setTitle("");
+    setTrackSearch("");
     setSelectedIds(new Set());
     setValidationError("");
-    setResetKey((key) => key + 1);
     createAlbum.reset();
     onClose();
   }
@@ -80,11 +86,6 @@ export function CreateAlbumPopup({ isOpen, onClose }: CreateAlbumPopupProps) {
             {getErrorMessage(createAlbum.error)}
           </InlineAlert>
         )}
-        {createAlbum.isSuccess && (
-          <InlineAlert tone="success" className="mt-4">
-            {createAlbum.data.message}
-          </InlineAlert>
-        )}
         <form className="mt-6 space-y-4" onSubmit={handleCreateAlbum}>
           <TextField
             label="Album title"
@@ -93,20 +94,41 @@ export function CreateAlbumPopup({ isOpen, onClose }: CreateAlbumPopupProps) {
             onChange={(event) => setTitle(event.currentTarget.value)}
             required
           />
-          {songs.isPending ? (
-            <p className="text-sm text-white/45">Loading your tracks…</p>
-          ) : songs.isError ? (
-            <InlineAlert tone="error">
-              {getErrorMessage(songs.error)}
-            </InlineAlert>
-          ) : (
+          <div className="space-y-3">
             <TrackMultiSelect
-              tracks={songs.data.musics}
+              tracks={allSongs}
               selectedIds={selectedIds}
               onChange={setSelectedIds}
-              resetKey={resetKey}
+              search={trackSearch}
+              onSearchChange={setTrackSearch}
+              searchQuery={debouncedSearch}
+              isLoading={songs.isPending}
+              error={
+                songs.isError && !songs.isFetchNextPageError
+                  ? getErrorMessage(songs.error)
+                  : undefined
+              }
             />
-          )}
+            {songs.isFetchNextPageError && (
+              <InlineAlert tone="error">
+                Could not load more tracks: {getErrorMessage(songs.error)}
+              </InlineAlert>
+            )}
+            {songs.hasNextPage && (
+              <div className="flex justify-center">
+                <Button
+                  variant="secondary"
+                  type="button"
+                  onClick={() => songs.fetchNextPage()}
+                  loading={songs.isFetchingNextPage}
+                  loadingText="Loading more..."
+                  className="px-4 py-1.5 text-xs"
+                >
+                  Load More
+                </Button>
+              </div>
+            )}
+          </div>
           <div className="flex justify-end gap-3">
             <Button variant="secondary" type="button" onClick={closeAndReset}>
               Cancel

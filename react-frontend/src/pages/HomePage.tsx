@@ -1,28 +1,30 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { AlbumCard } from "../components/music/AlbumCard";
 import { VirtualizedTrackTable } from "../components/music/VirtualizedTrackTable";
+import { Button } from "../components/ui/Button";
+import { InlineAlert } from "../components/ui/InlineAlert";
 import { SearchInput } from "../components/ui/SearchInput";
 import { QueryState } from "../components/ui/QueryState";
+import { getErrorMessage } from "../api";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
-import { useAlbums, useMusics } from "../hooks/useMusicQueries";
-import { getArtistName } from "../utils/music";
+import { useInfiniteAlbums, useInfiniteMusics } from "../hooks/useMusicQueries";
 
 export default function HomePage() {
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebouncedValue(search, 250).trim().toLowerCase();
-  const songs = useMusics();
-  const albums = useAlbums();
+  const debouncedSearch = useDebouncedValue(search, 350).trim();
+  const songs = useInfiniteMusics(debouncedSearch);
+  // Keep the Latest Albums preview pinned to the unfiltered feed so it shares
+  // the ["albums", "infinite", ""] cache with /albums.
+  const albums = useInfiniteAlbums("");
 
-  const visibleSongs = (songs.data?.musics ?? []).filter((music) =>
-    `${music.title} ${getArtistName(music.artist)}`
-      .toLowerCase()
-      .includes(debouncedSearch),
+  const allSongs = useMemo(
+    () => songs.data?.pages.flatMap((page) => page.musics) ?? [],
+    [songs.data],
   );
-  const visibleAlbums = (albums.data?.albums ?? []).filter((album) =>
-    `${album.title} ${getArtistName(album.artist)}`
-      .toLowerCase()
-      .includes(debouncedSearch),
+  const allAlbums = useMemo(
+    () => albums.data?.pages.flatMap((page) => page.albums) ?? [],
+    [albums.data],
   );
 
   return (
@@ -40,8 +42,8 @@ export default function HomePage() {
         </p>
         <div className="mt-7 max-w-lg">
           <SearchInput
-            label="Search tracks and albums"
-            placeholder="Search songs or albums"
+            label="Search tracks"
+            placeholder="Search songs or artists"
             value={search}
             onChange={(event) => setSearch(event.currentTarget.value)}
           />
@@ -57,9 +59,9 @@ export default function HomePage() {
         </div>
         <QueryState
           isPending={songs.isPending}
-          isError={songs.isError}
+          isError={songs.isError && !songs.isFetchNextPageError}
           error={songs.error}
-          empty={visibleSongs.length === 0}
+          empty={allSongs.length === 0}
           loadingText="Loading tracks…"
           emptyText={
             debouncedSearch
@@ -67,10 +69,25 @@ export default function HomePage() {
               : "No tracks yet. Artist uploads will show up here."
           }
         >
-          <VirtualizedTrackTable
-            tracks={visibleSongs}
-            resetKey={debouncedSearch}
-          />
+          <VirtualizedTrackTable tracks={allSongs} resetKey={debouncedSearch} />
+          {songs.isFetchNextPageError && (
+            <InlineAlert tone="error" className="mt-4">
+              Could not load more tracks: {getErrorMessage(songs.error)}
+            </InlineAlert>
+          )}
+          {songs.hasNextPage && (
+            <div className="mt-4 flex justify-center">
+              <Button
+                variant="secondary"
+                type="button"
+                onClick={() => songs.fetchNextPage()}
+                loading={songs.isFetchingNextPage}
+                loadingText="Loading more..."
+              >
+                Load More
+              </Button>
+            </div>
+          )}
         </QueryState>
       </section>
 
@@ -80,7 +97,7 @@ export default function HomePage() {
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#1ed760]">
               Hand-picked worlds
             </p>
-            <h2 className="mt-1 text-2xl font-bold">Albums</h2>
+            <h2 className="mt-1 text-2xl font-bold">Latest Albums</h2>
           </div>
           <Link
             to="/albums"
@@ -91,18 +108,14 @@ export default function HomePage() {
         </div>
         <QueryState
           isPending={albums.isPending}
-          isError={albums.isError}
+          isError={albums.isError && !albums.isFetchNextPageError}
           error={albums.error}
-          empty={visibleAlbums.length === 0}
+          empty={allAlbums.length === 0}
           loadingText="Loading albums…"
-          emptyText={
-            debouncedSearch
-              ? "No albums match that search."
-              : "No albums have been created yet."
-          }
+          emptyText="No albums have been created yet."
         >
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {visibleAlbums.slice(0, 5).map((album, index) => (
+            {allAlbums.map((album, index) => (
               <AlbumCard key={album.id} album={album} index={index} />
             ))}
           </div>

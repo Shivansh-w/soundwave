@@ -18,7 +18,6 @@ export interface AuthResponse extends ApiMessage {
 export interface ArtistSummary {
   id: string;
   username: string;
-  email: string;
 }
 
 export interface Music {
@@ -40,10 +39,12 @@ export interface Album extends AlbumSummary {
 
 export interface MusicListResponse extends ApiMessage {
   musics: Music[];
+  hasNextPage: boolean;
 }
 
 export interface AlbumListResponse extends ApiMessage {
   albums: AlbumSummary[];
+  hasNextPage: boolean;
 }
 
 export interface AlbumResponse extends ApiMessage {
