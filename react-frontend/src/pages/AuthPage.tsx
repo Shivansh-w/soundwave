@@ -1,5 +1,5 @@
 import { Music2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router";
 import { getErrorMessage } from "../api";
 import { useLogin, useRegister } from "../hooks/useAuthMutations";
@@ -14,6 +14,8 @@ interface AuthPageProps {
   mode: "login" | "register";
 }
 
+let hasShownDemoAlert = false;
+
 export default function AuthPage({ mode }: AuthPageProps) {
   const isRegister = mode === "register";
   const user = useAuthStore((state) => state.user);
@@ -24,6 +26,14 @@ export default function AuthPage({ mode }: AuthPageProps) {
   const [password, setPassword] = useState("");
   const [identifier, setIdentifier] = useState("");
   const [role, setRole] = useState<UserRole>("user");
+
+  useEffect(() => {
+    if (isRegister || user || hasShownDemoAlert) return;
+    hasShownDemoAlert = true;
+    window.alert(
+      "Demo credentials (username / password):\nUser: test / test\nArtist: test2 / test2",
+    );
+  }, [isRegister, user]);
 
   if (user) return <Navigate to="/" replace />;
 
