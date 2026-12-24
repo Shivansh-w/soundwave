@@ -62,8 +62,7 @@ button:disabled {
 
 .thin-scrollbar {
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  scrollbar-gutter: stable;
 }
 
 .thin-scrollbar::-webkit-scrollbar {
@@ -76,9 +75,17 @@ button:disabled {
 
 .thin-scrollbar::-webkit-scrollbar-thumb {
   background-color: rgba(255, 255, 255, 0.2);
-  border-radius: 3px;
+  border-radius: 9999px;
 }
 
-.thin-scrollbar:hover::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.4);
+.thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.35);
+}
+
+/* Fallback for Firefox (where ::-webkit-scrollbar is unsupported) */
+@supports not selector(::-webkit-scrollbar) {
+  .thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  }
 }

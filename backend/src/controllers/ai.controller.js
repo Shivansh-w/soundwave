@@ -1,7 +1,8 @@
 const ai = require("ai");
 const { DJ_SYSTEM_PROMPT, djModel } = require("../config/ai.config");
+const { catalogTools, MAX_DJ_STEPS } = require("../config/catalogTools");
 
-async function getAiChatResp(req, res) {
+async function chatWithDj(req, res) {
   try {
     const messages = req.body.messages;
 
@@ -11,10 +12,17 @@ async function getAiChatResp(req, res) {
 
     const modelMessages = await ai.convertToModelMessages(messages);
 
-    const text = await ai.streamText({
+    const text = ai.streamText({
       model: djModel,
       system: DJ_SYSTEM_PROMPT,
       messages: modelMessages,
+      tools: catalogTools,
+      stopWhen: ai.stepCountIs(MAX_DJ_STEPS),
+      prepareStep: ({ stepNumber }) => {
+        if (stepNumber >= MAX_DJ_STEPS - 1) {
+          return { toolChoice: "none" };
+        }
+      },
     });
 
     await ai.pipeUIMessageStreamToResponse({
@@ -23,8 +31,11 @@ async function getAiChatResp(req, res) {
     });
   } catch (error) {
     console.error("AI SDK setup error: ", error);
+    if (res.headerSent) {
+      return res.end();
+    }
     return res.status(500).json({ message: "AI provider call failed" });
   }
 }
 
-module.exports = { getAiChatResp };
+module.exports = { chatWithDj };
