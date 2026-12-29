@@ -15,6 +15,24 @@ export interface AuthResponse extends ApiMessage {
   user: AuthUser;
 }
 
+export interface GoogleAuthenticatedResponse {
+  status: "AUTHENTICATED";
+  user: AuthUser;
+}
+
+export interface GoogleNeedsSetupResponse {
+  status: "NEEDS_SETUP";
+}
+
+export type GoogleAuthResponse =
+  | GoogleAuthenticatedResponse
+  | GoogleNeedsSetupResponse;
+
+export interface CompleteGoogleSignupInput {
+  username: string;
+  role: UserRole;
+}
+
 export interface ArtistSummary {
   id: string;
   username: string;

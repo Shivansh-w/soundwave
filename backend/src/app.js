@@ -6,6 +6,10 @@ const musicRoutes = require("./routes/music.routes");
 const aiRoutes = require("./routes/ai.routes");
 
 const app = express();
+app.use((req, res, next) => {
+  res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+  next();
+});
 app.use(
   cors({
     origin: process.env.CLIENT_URL || "http://localhost:5173",

@@ -4,9 +4,12 @@ import type {
   AlbumResponse,
   ApiMessage,
   AuthResponse,
+  CompleteGoogleSignupInput,
   CreateAlbumInput,
   CreatedAlbum,
   CreatedMusic,
+  GoogleAuthResponse,
+  GoogleAuthenticatedResponse,
   LoginInput,
   MusicListResponse,
   RegisterInput,
@@ -24,6 +27,8 @@ const AUTH_ENDPOINTS_WITHOUT_REFRESH = [
   "/api/auth/register",
   "/api/auth/logout",
   "/api/auth/refresh",
+  "/api/auth/google",
+  "/api/auth/google/complete",
 ];
 
 interface RetryableRequestConfig extends InternalAxiosRequestConfig {
@@ -177,6 +182,27 @@ export const authApi = {
     const response = (await api.post<AuthResponse>("/api/auth/login", input))
       .data;
     // Invalidate any pre-login refresh state once a fresh session is created.
+    resetAuthCycle();
+    return response;
+  },
+  googleAuth: async (credential: string): Promise<GoogleAuthResponse> => {
+    const response = (
+      await api.post<GoogleAuthResponse>("/api/auth/google", { credential })
+    ).data;
+    if (response.status === "AUTHENTICATED") {
+      resetAuthCycle();
+    }
+    return response;
+  },
+  completeGoogleSignup: async (
+    payload: CompleteGoogleSignupInput,
+  ): Promise<GoogleAuthenticatedResponse> => {
+    const response = (
+      await api.post<GoogleAuthenticatedResponse>(
+        "/api/auth/google/complete",
+        payload,
+      )
+    ).data;
     resetAuthCycle();
     return response;
   },
