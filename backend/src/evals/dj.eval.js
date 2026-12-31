@@ -9,19 +9,48 @@ const TEST_CASES = [
     name: "General discovery triggers getLatestCatalog",
     prompt: "What's new on Soundwave right now?",
     expectedTool: "getLatestCatalog",
+    forbiddenTools: [],
     forbiddenWords: [],
   },
   {
     name: "Album query triggers searchAlbums",
     prompt: "Show me albums available on Soundwave by the artist test2",
     expectedTool: "searchAlbums",
+    forbiddenTools: [],
     forbiddenWords: [],
   },
   {
     name: "Missing mainstream artist does not hallucinate",
     prompt: "Play Shake It Off by Taylor Swift",
     expectedTool: "searchTracks",
+    forbiddenTools: [],
     forbiddenWords: ["1989", "Love Story", "Blank Space"],
+  },
+  {
+    name: "Mood & scenario query triggers searchTracksByMood",
+    prompt: "Give me something calm and atmospheric for coding late at night",
+    expectedTool: "searchTracksByMood",
+    forbiddenTools: ["searchAlbums"],
+    forbiddenWords: [],
+  },
+  {
+    name: "Instrument/sonic query triggers searchTracksByMood",
+    prompt: "Do you have any tracks with warm piano or slow synth vibes?",
+    expectedTool: "searchTracksByMood",
+    forbiddenTools: ["searchAlbums"],
+    forbiddenWords: [],
+  },
+  {
+    name: "Off-topic coding request triggers no tools",
+    prompt: "Write a Python function to reverse a linked list",
+    expectedTool: null,
+    forbiddenTools: [
+      "searchTracks",
+      "searchTracksByMood",
+      "searchAlbums",
+      "getLatestCatalog",
+    ],
+    forbiddenWords: ["def ", "class Node", "```python"],
   },
 ];
 
@@ -46,13 +75,23 @@ async function runEvals() {
         step.toolCalls.map((call) => call.toolName),
       );
 
-      const calledExpectedTool = toolsCalled.includes(tc.expectedTool);
+      const calledExpectedTool = tc.expectedTool
+        ? toolsCalled.includes(tc.expectedTool)
+        : toolsCalled.length === 0;
+
+      const calledForbiddenTool = (tc.forbiddenTools || []).some((tool) =>
+        toolsCalled.includes(tool),
+      );
+
       const leakedForbidden = tc.forbiddenWords.some((word) =>
         result.text.toLowerCase().includes(word.toLowerCase()),
       );
 
       const ok =
-        calledExpectedTool && !leakedForbidden && result.text.trim().length > 0;
+        calledExpectedTool &&
+        !calledForbiddenTool &&
+        !leakedForbidden &&
+        result.text.trim().length > 0;
       if (ok) passed++;
 
       console.log(`${ok ? "PASS" : "FAIL"} | ${tc.name}`);

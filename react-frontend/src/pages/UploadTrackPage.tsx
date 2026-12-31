@@ -8,6 +8,9 @@ import { FileField } from "../components/ui/FileField";
 import { InlineAlert } from "../components/ui/InlineAlert";
 import { TextField } from "../components/ui/TextField";
 
+const MAX_TRACK_SIZE_MB = 15;
+const MAX_TRACK_SIZE_BYTES = MAX_TRACK_SIZE_MB * 1024 * 1024;
+
 export default function UploadTrackPage() {
   const user = useAuthStore((state) => state.user);
   const uploadFormRef = useRef<HTMLFormElement>(null);
@@ -30,6 +33,12 @@ export default function UploadTrackPage() {
       setValidationError("Choose an audio file to upload.");
       return;
     }
+    if (file.size > MAX_TRACK_SIZE_BYTES) {
+      setValidationError(
+        `Audio file must be ${MAX_TRACK_SIZE_MB} MB or smaller.`,
+      );
+      return;
+    }
     const uploadData = new FormData();
     uploadData.append("title", title);
     uploadData.append("music", file);
@@ -50,7 +59,7 @@ export default function UploadTrackPage() {
         Upload a track
       </h1>
       <p className="mt-2 max-w-xl text-sm leading-6 text-white/50">
-        Upload an audio track to your library.
+        Upload an audio track (max {MAX_TRACK_SIZE_MB} MB) to your library.
       </p>
       {validationError && (
         <InlineAlert tone="error" className="mt-6">

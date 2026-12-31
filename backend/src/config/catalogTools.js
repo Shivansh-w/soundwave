@@ -1,5 +1,6 @@
-const { tool } = require("ai");
+const { tool, embed } = require("ai");
 const { z } = require("zod");
+const { google } = require("@ai-sdk/google");
 const musicModel = require("../models/music.model.js");
 const albumModel = require("../models/album.model.js");
 const userModel = require("../models/user.model.js");
@@ -138,6 +139,73 @@ const catalogTools = {
         artist: album.artist?.username ?? "Unknown Artist",
         tracks: (album.musics ?? []).map(formatTrack),
       }));
+    },
+  }),
+  searchTracksByMood: tool({
+    description:
+      "Search the Soundwave catalog by mood, vibe, energy, instruments, or listening scenario (e.g., 'rainy midnight drive', 'chill study session', 'high energy workout'). Use this when the user describes a feeling or atmosphere rather than an exact track or artist name.",
+    inputSchema: z.object({
+      moodQuery: z
+        .string()
+        .trim()
+        .min(1)
+        .describe(
+          "Natural-language description of the desired mood, vibe, or sonic style",
+        ),
+      limit: z.number().int().min(1).max(10).default(5),
+    }),
+    execute: async ({ moodQuery, limit }) => {
+      const { embedding } = await embed({
+        model: google.embedding("gemini-embedding-001"),
+        value: moodQuery,
+      });
+
+      const tracks = await musicModel.aggregate([
+        {
+          $vectorSearch: {
+            index: "music_vector_index",
+            path: "embedding",
+            queryVector: embedding,
+            numCandidates: 50,
+            limit,
+          },
+        },
+        {
+          $addFields: {
+            score: { $meta: "vectorSearchScore" },
+          },
+        },
+        {
+          $match: {
+            score: { $gte: 0.7 },
+          },
+        },
+        {
+          $lookup: {
+            from: "users",
+            localField: "artist",
+            foreignField: "_id",
+            as: "artistInfo",
+          },
+        },
+        {
+          $unwind: {
+            path: "$artistInfo",
+            preserveNullAndEmptyArrays: true,
+          },
+        },
+        {
+          $project: {
+            _id: 0,
+            title: 1,
+            aiSummary: 1,
+            score: 1,
+            artist: { $ifNull: ["$artistInfo.username", "Unknown Artist"] },
+          },
+        },
+      ]);
+
+      return tracks;
     },
   }),
 };

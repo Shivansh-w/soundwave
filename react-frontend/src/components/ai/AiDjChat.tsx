@@ -59,6 +59,7 @@ export function AiDjChat() {
                   isAssistant &&
                   (part.type === "tool-searchTracks" ||
                     part.type === "tool-getLatestCatalog" ||
+                    part.type === "tool-searchTracksByMood" ||
                     part.type === "tool-searchAlbums") &&
                   (part.state === "input-streaming" ||
                     part.state === "input-available")

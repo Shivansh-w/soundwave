@@ -19,6 +19,14 @@ const musicSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    aiSummary: {
+      type: String,
+      default: "",
+    },
+    embedding: {
+      type: [Number],
+      select: false,
+    },
   },
   { timestamps: true },
 );

@@ -3,6 +3,7 @@ const musicModel = require("../models/music.model");
 const albumModel = require("../models/album.model");
 const userModel = require("../models/user.model");
 const { uploadFile, deleteFile } = require("../services/storage.service");
+const { indexUploadedMusic } = require("../services/musicEmbedding");
 const {
   MAX_MUSIC_LIMIT,
   MAX_ALBUM_LIMIT,
@@ -51,8 +52,25 @@ async function createMusic(req, res) {
         artist: music.artist,
       },
     });
+
+    const mediaType =
+      file.mimetype && file.mimetype !== "application/octet-stream"
+        ? file.mimetype
+        : "audio/mp3";
+
+    indexUploadedMusic({
+      musicId: music._id,
+      title: music.title,
+      artistId: req.user.userId,
+      audioBuffer: file.buffer,
+      mediaType,
+    });
   } catch (error) {
-    res
+    if (res.headersSent) {
+      console.error("Post-response music indexing error:", error);
+      return;
+    }
+    return res
       .status(500)
       .json({ message: "Error creating music", error: error.message });
   }

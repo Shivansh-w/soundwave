@@ -6,6 +6,7 @@ const musicRoutes = require("./routes/music.routes");
 const aiRoutes = require("./routes/ai.routes");
 
 const app = express();
+app.set("trust proxy", 1);
 app.use(
   cors({
     origin: process.env.CLIENT_URL || "http://localhost:5173",
